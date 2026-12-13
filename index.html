@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Воля і Тиша" />
+  <meta name="theme-color" content="#000000" />
+  <title>Воля і Тиша — Контроль імпульсивності</title>
+  <style>
+    :root {
+      --bg-main: #000000;
+      --bg-card: #141416;
+      --bg-card-elevated: #1c1c1f;
+      --bg-input: #242428;
+      --text-primary: #f4f4f6;
+      --text-secondary: #9898a0;
+      --text-muted: #5e5e66;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.16);
+      --accent-glow: rgba(45, 212, 191, 0.32);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --bottom-safe-gap: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-top: max(18px, env(safe-area-inset-top));
+      padding-bottom: calc(var(--bottom-safe-gap) + env(safe-area-inset-bottom));
+      padding-left: 16px;
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .habit-title-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      text-align: left;
+      padding: 6px 10px;
+      margin-left: -10px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 72%;
+      transition: background 0.2s;
+    }
+
+    .habit-title-btn:active {
+      background: var(--bg-card-elevated);
+    }
+
+    .habit-title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .edit-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: var(--bg-card-elevated);
+    }
+
+    /* Penalty Alert */
+    .penalty-notice {
+      background: var(--danger-soft);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      color: var(--danger);
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    /* Rank Widget */
+    .rank-widget {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rank-widget:active {
+      transform: scale(0.985);
+      background: var(--bg-card-elevated);
+    }
+
+    .rank-widget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rank-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+
+    .rank-name-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rank-label-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 600;
+    }
+
+    .rank-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .xp-pill {
+      background: var(--bg-card-elevated);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #14b8a6, var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rank-widget-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Control Card */
+    .control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .today-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .today-date-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card-elevated);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .today-stats-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .main-impulse-btn {
+      width: 100%;
+      min-height: 72px;
+      border-radius: 22px;
+      border: none;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 12px 16px;
+      transition: all 0.2s ease;
+    }
+
+    .main-impulse-btn.ready {
+      background: var(--accent);
+      color: #032622;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .main-impulse-btn.ready:active {
+      transform: scale(0.97);
+    }
+
+    .main-impulse-btn.cooldown {
+      background: var(--bg-card-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      cursor: not-allowed;
+    }
+
+    .btn-subtext {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    /* Evening Check-in Button */
+    .checkin-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .checkin-btn.available {
+      background: var(--gold-soft);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: var(--gold);
+    }
+
+    .checkin-btn.available:active {
+      transform: scale(0.98);
+    }
+
+    .checkin-btn.locked {
+      background: var(--bg-card-elevated);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .checkin-btn.claimed {
+      background: var(--accent-soft);
+      border-color: rgba(45, 212, 191, 0.25);
+      color: var(--accent);
+      cursor: default;
+    }
+
+    .checkin-btn.relapsed {
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.2);
+      color: var(--danger);
+      cursor: not-allowed;
+    }
+
+    /* Counter-Actions Arsenal */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-badge {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-card-elevated);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .counter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .counter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .counter-action-btn {
+      flex: 1;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 11px 14px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .counter-action-btn:not(:disabled):active {
+      transform: scale(0.98);
+      background: #242429;
+    }
+
+    .counter-action-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .counter-name {
+      font-size: 14px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .counter-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .counter-xp-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 9px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .counter-edit-btn {
+      width: 40px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-elevated);
+      color: var(--text-secondary);
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .counter-edit-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Daily Comment Card */
+    .comment-preview-box {
+      background: var(--bg-card-elevated);
+      border-radius: 16px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.4;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .comment-placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Relapse Button */
+    .relapse-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s;
+    }
+
+    .relapse-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Segmented Tabs */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 6px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+    }
+
+    /* Calendar Grid */
+    .grid-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .grid-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-arrow-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-arrow-btn:active {
+      transform: scale(0.92);
+    }
+
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .month-cells {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .day-cell {
+      aspect-ratio: 0.92;
+      border-radius: 12px;
+      background: var(--bg-card-elevated);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 2px;
+      color: var(--text-secondary);
+      position: relative;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+    }
+
+    .day-num {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .day-xp {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.92;
+    }
+
+    /* Intensity tiers for daily XP */
+    .day-cell.xp-lvl-1 {
+      background: rgba(45, 212, 191, 0.22);
+      color: #a7f3d0;
+    }
+    .day-cell.xp-lvl-2 {
+      background: rgba(45, 212, 191, 0.45);
+      color: #ecfdf5;
+    }
+    .day-cell.xp-lvl-3 {
+      background: rgba(45, 212, 191, 0.72);
+      color: #032622;
+    }
+    .day-cell.xp-lvl-4 {
+      background: #2dd4bf;
+      color: #032622;
+    }
+
+    .day-cell.has-relapse {
+      box-shadow: inset 0 0 0 1.8px var(--danger);
+    }
+
+    .day-cell.today-ring {
+      box-shadow: inset 0 0 0 2px #ffffff;
+    }
+
+    .day-cell.has-relapse.today-ring {
+      box-shadow: inset 0 0 0 2px var(--danger);
+    }
+
+    /* Month Comments Chronicle */
+    .chronicle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .chronicle-item {
+      background: var(--bg-card-elevated);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chronicle-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .chronicle-text {
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    /* 365 & Year Heatmaps */
+    .micro-grid {
+      display: grid;
+      grid-template-columns: repeat(19, 1fr);
+      gap: 4px;
+    }
+
+    .micro-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--bg-card-elevated);
+    }
+
+    .micro-cell.xp-lvl-1 { background: rgba(45, 212, 191, 0.25); }
+    .micro-cell.xp-lvl-2 { background: rgba(45, 212, 191, 0.50); }
+    .micro-cell.xp-lvl-3 { background: rgba(45, 212, 191, 0.78); }
+    .micro-cell.xp-lvl-4 { background: #2dd4bf; }
+
+    .micro-cell.has-relapse {
+      box-shadow: inset 0 0 0 1.2px var(--danger);
+    }
+
+    .micro-cell.today-mark {
+      box-shadow: inset 0 0 0 1.5px #ffffff;
+    }
+
+    .stats-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-mini-card {
+      background: var(--bg-card-elevated);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-mini-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-mini-lbl {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .grid-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Reset Zone */
+    .reset-zone {
+      margin-top: 4px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .reset-trigger-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modals & Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 99999;
+      padding: 12px 12px calc(16px + env(safe-area-inset-bottom)) 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.center-modal {
+      align-items: center;
+    }
+
+    .sheet-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 84vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      padding-bottom: 6px;
+      z-index: 2;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      border: none;
+      background: var(--bg-card-elevated);
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ranks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rank-item-card {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-item-card.current-rank {
+      border-color: var(--accent);
+      background: rgba(45, 212, 191, 0.08);
+    }
+
+    .rank-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rank-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-item-range {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .rank-item-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      user-select: text;
+    }
+
+    .textarea-input {
+      min-height: 76px;
+      font-size: 13px;
+      resize: none;
+    }
+
+    .code-area {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      min-height: 64px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-pill-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .action-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-pill-btn.primary {
+      background: var(--accent);
+      color: #032622;
+    }
+
+    .action-pill-btn.danger {
+      background: var(--danger);
+      color: #1f0505;
+    }
+
+    .action-pill-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .cloud-box {
+      background: var(--bg-card-elevated);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cloud-status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .debug-inspector {
+      background: var(--bg-main);
+      border-radius: 16px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(calc(-100% - 70px));
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100000;
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0.28s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <div class="top-bar">
+      <button id="habitTitleBtn" class="habit-title-btn" title="Змінити назву">
+        <span id="habitTitleText" class="habit-title-text">Контроль імпульсів</span>
+        <span class="edit-hint">✎</span>
+      </button>
+      <div class="top-actions">
+        <button id="openBackupBtn" class="icon-btn" title="Резервна копія та хмара">💾</button>
+        <button id="openDebugBtn" class="icon-btn" title="Debug-панель">🛠</button>
+      </div>
+    </div>
+
+    <!-- Penalty Banner -->
+    <div id="penaltyNotice" class="penalty-notice"></div>
+
+    <!-- Rank Widget -->
+    <div id="rankWidget" class="rank-widget">
+      <div class="rank-widget-top">
+        <div class="rank-badge">
+          <div id="currentRankIcon" class="rank-icon">🌀</div>
+          <div class="rank-name-wrap">
+            <span class="rank-label-sub">Поточне звання</span>
+            <span id="currentRankName" class="rank-name">Схильний до поривів</span>
+          </div>
+        </div>
+        <div id="currentXpPill" class="xp-pill">0 XP</div>
+      </div>
+      <div class="progress-track">
+        <div id="nextRankProgressFill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <div class="rank-widget-footer">
+        <span id="nextRankHint">До Спостерігача: 20 XP</span>
+        <span>Усі 12 звань ›</span>
+      </div>
+    </div>
+
+    <!-- Main Control Card -->
+    <div class="control-card">
+      <div class="today-header-row">
+        <div id="todayDateBadge" class="today-date-label">Сьогодні</div>
+        <div id="todayXpBadge" class="today-stats-pill">За сьогодні: +0 XP</div>
+      </div>
+
+      <button id="mainImpulseBtn" class="main-impulse-btn ready">
+        <span>Переборов імпульс (+1 XP)</span>
+        <span class="btn-subtext">Натисни, коли втримався від пориву</span>
+      </button>
+
+      <button id="eveningCheckinBtn" class="checkin-btn locked">
+        <span id="checkinBtnLabel">🌙 Закрити день без зривів</span>
+        <span id="checkinBtnBadge">+2 XP (з 21:00)</span>
+      </button>
+    </div>
+
+    <!-- Counter-Actions Arsenal -->
+    <div class="section-card">
+      <div class="section-header-row">
+        <span class="section-title">Арсенал заспокоєння</span>
+        <span class="section-badge">Таймер 20 хв • макс. 4/день</span>
+      </div>
+      <div id="counterActionsList" class="counter-list"></div>
+    </div>
+
+    <!-- Daily Note / Comment -->
+    <div class="section-card">
+      <div class="section-header-row">
+        <span class="section-title">Нотатка до сьогоднішнього дня</span>
+        <span class="section-badge">✎ Редагувати</span>
+      </div>
+      <div id="todayCommentBox" class="comment-preview-box">
+        <span class="comment-placeholder">Натисни, щоб записати думку чи стан за сьогодні...</span>
+      </div>
+    </div>
+
+    <!-- Relapse Button -->
+    <button id="openRelapseBtn" class="relapse-btn">
+      <span>⚡ Піддався імпульсу (-20% XP)</span>
+    </button>
+
+    <!-- Segmented Tabs -->
+    <div class="segmented-control">
+      <button class="seg-btn active" data-tab="month">Місяць</button>
+      <button class="seg-btn" data-tab="path365">Шлях 365</button>
+      <button class="seg-btn" data-tab="year">Рік</button>
+    </div>
+
+    <!-- Calendar & Statistics Card -->
+    <div class="grid-card">
+      <div class="grid-header">
+        <span id="gridTitle" class="grid-title">Грудень 2026</span>
+        <div class="nav-arrows">
+          <button id="gridPrevBtn" class="nav-arrow-btn">‹</button>
+          <button id="gridNextBtn" class="nav-arrow-btn">›</button>
+        </div>
+      </div>
+      <div id="gridBody"></div>
+    </div>
+
+    <!-- Reset Zone -->
+    <div class="reset-zone">
+      <button id="openResetBtn" class="reset-trigger-btn">Скинути весь прогрес</button>
+    </div>
+  </div>
+
+  <!-- Modal: 12 Ranks Path -->
+  <div id="ranksModal" class="modal-backdrop">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">Шлях свідомості (12 звань)</span>
+        <button class="close-btn" data-close="ranksModal">✕</button>
+      </div>
+      <div id="ranksListContainer" class="ranks-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Title -->
+  <div id="editNameModal" class="modal-backdrop center-modal">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">Назва мети</span>
+        <button class="close-btn" data-close="editNameModal">✕</button>
+      </div>
+      <input id="habitNameInput" type="text" class="text-input" maxlength="40" placeholder="Введи назву..." />
+      <div class="btn-row">
+        <button class="action-pill-btn" data-close="editNameModal">Скасувати</button>
+        <button id="saveHabitNameBtn" class="action-pill-btn primary">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Custom Counter-Action -->
+  <div id="editCounterModal" class="modal-backdrop center-modal">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">Своя контр-дія (+1 XP)</span>
+        <button class="close-btn" data-close="editCounterModal">✕</button>
+      </div>
+      <input id="customCounterInput" type="text" class="text-input" maxlength="38" placeholder="Наприклад: Холодний душ..." />
+      <div class="btn-row">
+        <button class="action-pill-btn" data-close="editCounterModal">Скасувати</button>
+        <button id="saveCustomCounterBtn" class="action-pill-btn primary">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Today Comment -->
+  <div id="commentModal" class="modal-backdrop center-modal">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">Коментар до дня</span>
+        <button class="close-btn" data-close="commentModal">✕</button>
+      </div>
+      <textarea id="commentTextarea" class="textarea-input" maxlength="240" placeholder="Наприклад: Кинув курити — починаю себе стримувати..."></textarea>
+      <div class="btn-row">
+        <button class="action-pill-btn" data-close="commentModal">Скасувати</button>
+        <button id="saveCommentBtn" class="action-pill-btn primary">Зберегти запис</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Relapse Confirm -->
+  <div id="relapseModal" class="modal-backdrop center-modal">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title" style="color:var(--danger);">Зафіксувати зрив?</span>
+        <button class="close-btn" data-close="relapseModal">✕</button>
+      </div>
+      <p id="relapseModalDesc" style="margin:0; font-size:14px; color:var(--text-secondary); line-height:1.45;"></p>
+      <div class="btn-row">
+        <button class="action-pill-btn" data-close="relapseModal">Скасувати</button>
+        <button id="confirmRelapseBtn" class="action-pill-btn danger">Так, зафіксувати зрив</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup & Cloud -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">Резервна копія та хмара</span>
+        <button class="close-btn" data-close="backupModal">✕</button>
+      </div>
+
+      <div class="cloud-box">
+        <div style="font-size:14px; font-weight:700;">☁️ Автобекап у Google Таблицю (раз на 7 днів)</div>
+        <div id="cloudStatusText" class="cloud-status">Статус: не підключено</div>
+        <input id="webhookUrlInput" type="url" class="text-input" style="font-size:13px;" placeholder="Встав посилання Google Apps Script..." />
+        <div class="btn-row">
+          <button id="saveWebhookBtn" class="action-pill-btn">Зберегти URL</button>
+          <button id="syncCloudNowBtn" class="action-pill-btn primary">Зберегти зараз</button>
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border-subtle); margin:2px 0;" />
+
+      <div style="font-size:13px; color:var(--text-secondary);">Ручний експорт коду:</div>
+      <textarea id="exportCodeArea" class="textarea-input code-area" readonly></textarea>
+      <button id="copyExportBtn" class="action-pill-btn">Скопіювати код прогресу</button>
+
+      <div style="font-size:13px; color:var(--text-secondary);">Відновити прогрес із коду:</div>
+      <textarea id="importCodeArea" class="textarea-input code-area" placeholder="Встав сюди збережений код..."></textarea>
+      <button id="applyImportBtn" class="action-pill-btn">Імпортувати та відновити</button>
+    </div>
+  </div>
+
+  <!-- Modal: Double-Confirm Reset -->
+  <div id="resetModal" class="modal-backdrop center-modal">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span id="resetModalTitle" class="sheet-title">Скинути прогрес?</span>
+        <button class="close-btn" data-close="resetModal">✕</button>
+      </div>
+      <p id="resetModalDesc" style="margin:0; font-size:14px; color:var(--text-secondary); line-height:1.45;">
+        Ви впевнені, що хочете повністю обнулити досвід, звання, коментарі та всю історію?
+      </p>
+      <div id="resetStep1Btns" class="btn-row">
+        <button class="action-pill-btn" data-close="resetModal">Скасувати</button>
+        <button id="resetStep1NextBtn" class="action-pill-btn danger">Так, продовжити</button>
+      </div>
+      <div id="resetStep2Btns" class="btn-row" style="display:none;">
+        <button class="action-pill-btn" data-close="resetModal">Залишити дані</button>
+        <button id="resetFinalConfirmBtn" class="action-pill-btn danger" disabled>Зачекайте (2 с)...</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Debug Panel -->
+  <div id="debugModal" class="modal-backdrop">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <span class="sheet-title">🛠 Debug-панель тестування</span>
+        <button class="close-btn" data-close="debugModal">✕</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-secondary);">Швидке додавання XP (для перевірки 12 рангів):</div>
+      <div class="btn-row">
+        <button class="action-pill-btn primary" onclick="debugAddXp(1)">+1 XP</button>
+        <button class="action-pill-btn primary" onclick="debugAddXp(25)">+25 XP</button>
+        <button class="action-pill-btn primary" onclick="debugAddXp(150)">+150 XP</button>
+        <button class="action-pill-btn primary" onclick="debugAddXp(500)">+500 XP</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-secondary);">Таймери та вечірнє вікно:</div>
+      <div class="btn-row">
+        <button class="action-pill-btn" onclick="debugResetCooldowns()">Скинути таймери (5 і 20 хв)</button>
+        <button class="action-pill-btn" onclick="debugToggleForceEvening()">Вечір 21:00 (Вкл/Викл)</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-secondary);">Штрафи та зміна доби:</div>
+      <div class="btn-row">
+        <button class="action-pill-btn danger" onclick="debugSimulateRelapse()">Зрив (-20% XP)</button>
+        <button class="action-pill-btn danger" onclick="debugSimulateAfk()">АФК 3 дні (-5% XP)</button>
+        <button class="action-pill-btn" onclick="debugSimulateNewDay()">Новий день</button>
+      </div>
+      <div id="debugInspector" class="debug-inspector"></div>
+      <button class="action-pill-btn danger" onclick="debugClearAll()">Очистити тестові дані (Чистий старт)</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'impulse_control_tracker_v1';
+    const IMPULSE_COOLDOWN_MS = 5 * 60 * 1000;   // 5 minutes
+    const COUNTER_COOLDOWN_MS = 20 * 60 * 1000;  // 20 minutes
+    const COUNTER_DAILY_LIMIT = 4;
+
+    const RANKS = [
+      { name: 'Схильний до поривів', min: 0, max: 19, icon: '🌀' },
+      { name: 'Спостерігач', min: 20, max: 49, icon: '👁️' },
+      { name: 'Учень тиші', min: 50, max: 99, icon: '🕯️' },
+      { name: 'Сторож думок', min: 100, max: 174, icon: '🛡️' },
+      { name: 'Адепт рівноваги', min: 175, max: 274, icon: '⚖️' },
+      { name: 'Хранитель волі', min: 275, max: 414, icon: '🗡️' },
+      { name: 'Маг самовладання', min: 415, max: 589, icon: '✨' },
+      { name: 'Заклинач шторму', min: 590, max: 814, icon: '⛈️' },
+      { name: 'Майстер спокою', min: 815, max: 1099, icon: '🌊' },
+      { name: 'Магістр розуму', min: 1100, max: 1439, icon: '🔮' },
+      { name: 'Верховний стоїк', min: 1440, max: 1874, icon: '👑' },
+      { name: 'Володар свідомості', min: 1875, max: Infinity, icon: '🌌' }
+    ];
+
+    const FIXED_COUNTERS = [
+      { id: 'book', name: 'Почитати книгу', xp: 2, fixed: true },
+      { id: 'walk', name: 'Прогулянка / Фіз. навантаження', xp: 2, fixed: true },
+      { id: 'tea', name: 'Випити чаю', xp: 1, fixed: true }
+    ];
+
+    const MONTHS_UK = [
+      'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+      'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'
+    ];
+
+    let state = {
+      habitName: 'Контроль імпульсів',
+      xp: 0,
+      startDate: null,
+      lastActivityDate: null,
+      impulseCooldownUntil: 0,
+      customCounters: [
+        { id: 'custom1', name: 'Своя активність 1', xp: 1, fixed: false },
+        { id: 'custom2', name: 'Своя активність 2', xp: 1, fixed: false }
+      ],
+      counterCooldowns: {}, // { [id]: timestampUntil }
+      // days: { 'YYYY-MM-DD': { xp: number, impulses: number, relapses: number, cleanClaimed: boolean, comment: string, counterUses: { [id]: count } } }
+      days: {},
+      webhookUrl: '',
+      lastCloudBackupDate: null
+    };
+
+    let uiState = {
+      activeTab: 'month',
+      viewYear: new Date().getFullYear(),
+      viewMonth: new Date().getMonth(),
+      cycleIndex: 0,
+      calendarYear: new Date().getFullYear(),
+      lastPenaltyInfo: null,
+      editingCounterIdx: 0,
+      debugForceEvening: false
+    };
+
+    // Date Helpers (Device Local Time)
+    function toLocalDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+
+    function addDaysToStr(dateStr, days) {
+      const dt = parseLocalDate(dateStr);
+      dt.setDate(dt.getDate() + days);
+      return toLocalDateStr(dt);
+    }
+
+    function diffCalendarDays(fromStr, toStr) {
+      const d1 = parseLocalDate(fromStr);
+      const d2 = parseLocalDate(toStr);
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    function getTodayStr() {
+      return toLocalDateStr(new Date());
+    }
+
+    function formatDisplayDate(dateStr) {
+      const dt = parseLocalDate(dateStr);
+      return `${dt.getDate()} ${MONTHS_UK[dt.getMonth()].toLowerCase()} ${dt.getFullYear()}`;
+    }
+
+    function formatShortDate(dateStr) {
+      const dt = parseLocalDate(dateStr);
+      return `${dt.getDate()} ${MONTHS_UK[dt.getMonth()].toLowerCase()}`;
+    }
+
+    function formatCountdown(msLeft) {
+      const totalSec = Math.max(0, Math.ceil(msLeft / 1000));
+      const min = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const sec = String(totalSec % 60).padStart(2, '0');
+      return `${min}:${sec}`;
+    }
+
+    function ensureDayRecord(dateStr) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = {
+          xp: 0,
+          impulses: 0,
+          relapses: 0,
+          cleanClaimed: false,
+          comment: '',
+          counterUses: {}
+        };
+      }
+      return state.days[dateStr];
+    }
+
+    function touchActivity(dateStr) {
+      if (!state.startDate) state.startDate = dateStr;
+      state.lastActivityDate = dateStr;
+    }
+
+    // Load & Save
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            customCounters: parsed.customCounters || state.customCounters,
+            counterCooldowns: parsed.counterCooldowns || {},
+            days: parsed.days || {}
+          };
+        }
+      } catch (e) {
+        console.error('Load error', e);
+      }
+      checkAfkPenalty();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // AFK Check: -5% XP (floored to integer) every 3 days of complete inactivity
+    function checkAfkPenalty() {
+      if (!state.lastActivityDate) return;
+      const todayStr = getTodayStr();
+      const gap = diffCalendarDays(state.lastActivityDate, todayStr);
+
+      if (gap >= 3) {
+        const cycles = Math.floor(gap / 3);
+        let currentXp = state.xp;
+        for (let i = 0; i < cycles; i++) {
+          currentXp = Math.floor(currentXp * 0.95);
+        }
+        const lost = state.xp - currentXp;
+        state.xp = currentXp;
+        state.lastActivityDate = todayStr;
+        saveState();
+        if (lost > 0) {
+          uiState.lastPenaltyInfo = `АФК-штраф (${gap} дн. без активності): втрачено ${lost} XP (-5% за кожні 3 дні). Новий баланс: ${currentXp} XP.`;
+        }
+      }
+    }
+
+    function getCurrentRankInfo(xp) {
+      let idx = 0;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].min) idx = i;
+      }
+      const current = RANKS[idx];
+      const next = RANKS[idx + 1] || null;
+      return { current, next, index: idx };
+    }
+
+    function generateBackupCode() {
+      const payload = {
+        habitName: state.habitName,
+        xp: state.xp,
+        startDate: state.startDate,
+        lastActivityDate: state.lastActivityDate,
+        customCounters: state.customCounters,
+        days: state.days
+      };
+      return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    // Cloud Backup to Google Sheets
+    async function syncBackupToCloud(manual = false) {
+      if (!state.webhookUrl) {
+        if (manual) showToast('Спочатку вставте URL скрипту');
+        return;
+      }
+
+      const todayStr = getTodayStr();
+      if (!manual && state.lastCloudBackupDate) {
+        const daysSince = diffCalendarDays(state.lastCloudBackupDate, todayStr);
+        if (daysSince < 7) return;
+      }
+
+      if (!navigator.onLine) {
+        if (manual) showToast('Немає підключення до інтернету');
+        return;
+      }
+
+      const { current } = getCurrentRankInfo(state.xp);
+      const bodyPayload = JSON.stringify({
+        habitName: state.habitName,
+        xp: state.xp,
+        rank: current.name,
+        backupCode: generateBackupCode()
+      });
+
+      try {
+        if (manual) showToast('Відправка в Google Таблицю...');
+        await fetch(state.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyPayload
+        });
+
+        state.lastCloudBackupDate = todayStr;
+        saveState();
+        updateCloudStatusUI();
+        if (manual) showToast('Бекап збережено в Google Таблицю!');
+      } catch {
+        if (manual) showToast('Помилка зʼєднання з таблицею');
+      }
+    }
+
+    function updateCloudStatusUI() {
+      const statusEl = document.getElementById('cloudStatusText');
+      if (!statusEl) return;
+      if (!state.webhookUrl) {
+        statusEl.textContent = 'Статус: не підключено (встав URL нижче)';
+        statusEl.style.color = 'var(--text-secondary)';
+      } else {
+        const lastInfo = state.lastCloudBackupDate
+          ? `Останній бекап: ${formatDisplayDate(state.lastCloudBackupDate)}`
+          : 'Готово до першої відправки';
+        statusEl.textContent = `✓ Підключено • ${lastInfo}`;
+        statusEl.style.color = 'var(--accent)';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // Dynamic Timers Tick (updates every 1 second without full DOM rebuild)
+    function updateTimersUI() {
+      const now = Date.now();
+      const todayStr = getTodayStr();
+      const todayRec = state.days[todayStr] || { relapses: 0, cleanClaimed: false, counterUses: {} };
+
+      // 1. Main Impulse Button (5 min cooldown)
+      const impulseBtn = document.getElementById('mainImpulseBtn');
+      const impulseRem = state.impulseCooldownUntil - now;
+      if (impulseRem > 0) {
+        impulseBtn.className = 'main-impulse-btn cooldown';
+        impulseBtn.disabled = true;
+        impulseBtn.innerHTML = `
+          <span>Перезарядка ${formatCountdown(impulseRem)}</span>
+          <span class="btn-subtext">Таймер 5 хв після перемоги над імпульсом</span>
+        `;
+      } else {
+        impulseBtn.className = 'main-impulse-btn ready';
+        impulseBtn.disabled = false;
+        impulseBtn.innerHTML = `
+          <span>Переборов імпульс (+1 XP)</span>
+          <span class="btn-subtext">Натисни, коли втримався від пориву</span>
+        `;
+      }
+
+      // 2. Evening Clean Day Check-in (21:00 - 23:59)
+      const checkinBtn = document.getElementById('eveningCheckinBtn');
+      const checkinLabel = document.getElementById('checkinBtnLabel');
+      const checkinBadge = document.getElementById('checkinBtnBadge');
+      const currentHour = new Date().getHours();
+      const isEveningWindow = uiState.debugForceEvening || (currentHour >= 21 && currentHour <= 23);
+
+      if (todayRec.relapses > 0) {
+        checkinBtn.className = 'checkin-btn relapsed';
+        checkinBtn.disabled = true;
+        checkinLabel.textContent = '🌙 Сьогодні був зрив';
+        checkinBadge.textContent = 'Бонус недоступний';
+      } else if (todayRec.cleanClaimed) {
+        checkinBtn.className = 'checkin-btn claimed';
+        checkinBtn.disabled = true;
+        checkinLabel.textContent = '✓ Чистий день закрито';
+        checkinBadge.textContent = '+2 XP отримано';
+      } else if (isEveningWindow) {
+        checkinBtn.className = 'checkin-btn available';
+        checkinBtn.disabled = false;
+        checkinLabel.textContent = '🌙 Закрити день без зривів';
+        checkinBadge.textContent = 'Забрати +2 XP';
+      } else {
+        checkinBtn.className = 'checkin-btn locked';
+        checkinBtn.disabled = true;
+        checkinLabel.textContent = '🌙 Закрити день без зривів';
+        checkinBadge.textContent = 'З 21:00 до 23:59';
+      }
+
+      // 3. Counter-Actions Timers (20 min cooldown)
+      const allCounters = [...FIXED_COUNTERS, ...state.customCounters];
+      allCounters.forEach((item) => {
+        const btn = document.getElementById(`counter-btn-${item.id}`);
+        const metaEl = document.getElementById(`counter-meta-${item.id}`);
+        if (!btn || !metaEl) return;
+
+        const usedToday = (todayRec.counterUses && todayRec.counterUses[item.id]) || 0;
+        const cdUntil = state.counterCooldowns[item.id] || 0;
+        const cdRem = cdUntil - now;
+
+        if (usedToday >= COUNTER_DAILY_LIMIT) {
+          btn.disabled = true;
+          metaEl.textContent = `Ліміт вичерпано (${usedToday}/${COUNTER_DAILY_LIMIT} сьогодні)`;
+        } else if (cdRem > 0) {
+          btn.disabled = true;
+          metaEl.textContent = `Перезарядка ${formatCountdown(cdRem)} • Використано ${usedToday}/${COUNTER_DAILY_LIMIT}`;
+        } else {
+          btn.disabled = false;
+          metaEl.textContent = `Використано ${usedToday}/${COUNTER_DAILY_LIMIT} сьогодні`;
+        }
+      });
+    }
+
+    function renderAll() {
+      const todayStr = getTodayStr();
+      const todayRec = state.days[todayStr] || { xp: 0, impulses: 0, relapses: 0, cleanClaimed: false, comment: '', counterUses: {} };
+
+      document.getElementById('habitTitleText').textContent = state.habitName;
+
+      // Penalty Notice
+      const penaltyEl = document.getElementById('penaltyNotice');
+      if (uiState.lastPenaltyInfo) {
+        penaltyEl.textContent = uiState.lastPenaltyInfo;
+        penaltyEl.style.display = 'block';
+      } else {
+        penaltyEl.style.display = 'none';
+      }
+
+      // Rank Widget
+      const { current, next } = getCurrentRankInfo(state.xp);
+      document.getElementById('currentRankIcon').textContent = current.icon;
+      document.getElementById('currentRankName').textContent = current.name;
+      document.getElementById('currentXpPill').textContent = `${state.xp} XP`;
+
+      if (next) {
+        const span = next.min - current.min;
+        const progressInRank = state.xp - current.min;
+        const pct = Math.min(100, Math.max(0, Math.round((progressInRank / span) * 100)));
+        const leftToNext = next.min - state.xp;
+        document.getElementById('nextRankProgressFill').style.width = `${pct}%`;
+        document.getElementById('nextRankHint').textContent = `До «${next.name}»: ще ${leftToNext} XP`;
+      } else {
+        document.getElementById('nextRankProgressFill').style.width = '100%';
+        document.getElementById('nextRankHint').textContent = 'Вищий титул Володаря свідомості!';
+      }
+
+      // Today Header
+      document.getElementById('todayDateBadge').textContent = formatDisplayDate(todayStr);
+      document.getElementById('todayXpBadge').textContent = `За сьогодні: +${todayRec.xp} XP`;
+
+      // Render Counter-Actions List
+      const allCounters = [...FIXED_COUNTERS, ...state.customCounters];
+      const counterListEl = document.getElementById('counterActionsList');
+      counterListEl.innerHTML = allCounters.map((item, idx) => {
+        const customIdx = idx - FIXED_COUNTERS.length;
+        const editBtnHtml = !item.fixed
+          ? `<button class="counter-edit-btn" onclick="openEditCustomCounter(${customIdx})" title="Змінити назву">✎</button>`
+          : '';
+        return `
+          <div class="counter-item">
+            <button id="counter-btn-${item.id}" class="counter-action-btn" onclick="triggerCounterAction('${item.id}')">
+              <div>
+                <span class="counter-name">${item.name}</span>
+                <span id="counter-meta-${item.id}" class="counter-meta">Використано 0/4 сьогодні</span>
+              </div>
+              <span class="counter-xp-tag">+${item.xp} XP</span>
+            </button>
+            ${editBtnHtml}
+          </div>
+        `;
+      }).join('');
+
+      // Today Comment Preview
+      const commentBox = document.getElementById('todayCommentBox');
+      if (todayRec.comment && todayRec.comment.trim()) {
+        commentBox.innerHTML = `<span>${escapeHtml(todayRec.comment)}</span><span style="color:var(--accent); font-size:12px;">✎</span>`;
+      } else {
+        commentBox.innerHTML = `<span class="comment-placeholder">Натисни, щоб записати думку чи стан за сьогодні...</span>`;
+      }
+
+      // Tabs
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === uiState.activeTab);
+      });
+
+      updateTimersUI();
+      renderGrid();
+      updateDebugInspector();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getXpLevelClass(xp) {
+      if (!xp || xp <= 0) return '';
+      if (xp <= 2) return 'xp-lvl-1';
+      if (xp <= 5) return 'xp-lvl-2';
+      if (xp <= 9) return 'xp-lvl-3';
+      return 'xp-lvl-4';
+    }
+
+    function renderGrid() {
+      const gridTitle = document.getElementById('gridTitle');
+      const gridBody = document.getElementById('gridBody');
+      const todayStr = getTodayStr();
+
+      if (uiState.activeTab === 'month') {
+        const y = uiState.viewYear;
+        const m = uiState.viewMonth;
+        gridTitle.textContent = `${MONTHS_UK[m]} ${y}`;
+
+        const firstDay = new Date(y, m, 1);
+        let startWeekday = firstDay.getDay();
+        startWeekday = startWeekday === 0 ? 6 : startWeekday - 1;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+        let html = `
+          <div class="weekdays-row">
+            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Нд</div>
+          </div>
+          <div class="month-cells" style="margin-top:8px;">
+        `;
+
+        for (let i = 0; i < startWeekday; i++) {
+          html += `<div class="day-cell empty"></div>`;
+        }
+
+        const monthComments = [];
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const rec = state.days[dStr];
+          const dayXp = rec ? rec.xp : 0;
+          const hasRelapse = rec && rec.relapses > 0;
+          const isToday = dStr === todayStr;
+          const lvlClass = getXpLevelClass(dayXp);
+
+          if (rec && rec.comment && rec.comment.trim()) {
+            monthComments.push({ dateStr: dStr, xp: dayXp, comment: rec.comment, relapses: rec.relapses });
+          }
+
+          html += `
+            <div class="day-cell ${lvlClass} ${hasRelapse ? 'has-relapse' : ''} ${isToday ? 'today-ring' : ''}">
+              <span class="day-num">${d}</span>
+              <span class="day-xp">${dayXp > 0 ? '+' + dayXp : (hasRelapse ? '⚡' : '·')}</span>
+            </div>
+          `;
+        }
+        html += `</div>`;
+
+        // Legend
+        html += `
+          <div class="grid-legend" style="margin-top:10px;">
+            <div class="legend-item"><span class="legend-dot" style="background:rgba(45,212,191,0.25);"></span>1–2 XP</div>
+            <div class="legend-item"><span class="legend-dot" style="background:rgba(45,212,191,0.55);"></span>3–5 XP</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#2dd4bf;"></span>6+ XP</div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--bg-card-elevated); border:1px solid var(--danger);"></span>Зрив</div>
+          </div>
+        `;
+
+        // Chronicle of Comments for selected month
+        if (monthComments.length > 0) {
+          html += `<div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-top:12px;">Хроніка нотаток за місяць:</div>`;
+          html += `<div class="chronicle-list">`;
+          monthComments.reverse().forEach(item => {
+            html += `
+              <div class="chronicle-item">
+                <div class="chronicle-top">
+                  <span>${formatShortDate(item.dateStr)}</span>
+                  <span style="color:${item.relapses > 0 ? 'var(--danger)' : 'var(--accent)'};">+${item.xp} XP ${item.relapses > 0 ? '• Зрив' : ''}</span>
+                </div>
+                <div class="chronicle-text">${escapeHtml(item.comment)}</div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        gridBody.innerHTML = html;
+
+      } else if (uiState.activeTab === 'path365') {
+        const baseStart = state.startDate || todayStr;
+        const cycleStartStr = addDaysToStr(baseStart, uiState.cycleIndex * 365);
+        const cycleEndStr = addDaysToStr(cycleStartStr, 364);
+        gridTitle.textContent = `Цикл ${uiState.cycleIndex + 1} (365 дн.)`;
+
+        let maxDayXp = 0;
+        let totalImpulses = 0;
+        let cleanDaysCount = 0;
+
+        let html = `<div class="micro-grid">`;
+        for (let i = 0; i < 365; i++) {
+          const dStr = addDaysToStr(cycleStartStr, i);
+          const rec = state.days[dStr];
+          const dayXp = rec ? rec.xp : 0;
+          const hasRelapse = rec && rec.relapses > 0;
+          const isToday = dStr === todayStr;
+
+          if (dayXp > maxDayXp) maxDayXp = dayXp;
+          if (rec) {
+            totalImpulses += (rec.impulses || 0);
+            if (rec.cleanClaimed && !hasRelapse) cleanDaysCount++;
+          }
+
+          html += `<div class="micro-cell ${getXpLevelClass(dayXp)} ${hasRelapse ? 'has-relapse' : ''} ${isToday ? 'today-mark' : ''}" title="${dStr}: +${dayXp} XP"></div>`;
+        }
+        html += `</div>`;
+
+        html += `
+          <div class="stats-summary-grid" style="margin-top:10px;">
+            <div class="stat-mini-card">
+              <div class="stat-mini-val">+${maxDayXp}</div>
+              <div class="stat-mini-lbl">Рекорд XP/день</div>
+            </div>
+            <div class="stat-mini-card">
+              <div class="stat-mini-val">${totalImpulses}</div>
+              <div class="stat-mini-lbl">Відбито поривів</div>
+            </div>
+            <div class="stat-mini-card">
+              <div class="stat-mini-val">${cleanDaysCount}</div>
+              <div class="stat-mini-lbl">Чистих днів</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+            Період циклу: ${formatDisplayDate(cycleStartStr)} — ${formatDisplayDate(cycleEndStr)}
+          </div>
+        `;
+        gridBody.innerHTML = html;
+
+      } else if (uiState.activeTab === 'year') {
+        const y = uiState.calendarYear;
+        gridTitle.textContent = `Календарний ${y} рік`;
+
+        const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+        const totalDays = isLeap ? 366 : 365;
+        const jan1Str = `${y}-01-01`;
+
+        let yearXp = 0;
+        let yearImpulses = 0;
+        let yearRelapses = 0;
+
+        let html = `<div class="micro-grid">`;
+        for (let i = 0; i < totalDays; i++) {
+          const dStr = addDaysToStr(jan1Str, i);
+          const rec = state.days[dStr];
+          const dayXp = rec ? rec.xp : 0;
+          const hasRelapse = rec && rec.relapses > 0;
+          const isToday = dStr === todayStr;
+
+          if (rec) {
+            yearXp += dayXp;
+            yearImpulses += (rec.impulses || 0);
+            yearRelapses += (rec.relapses || 0);
+          }
+
+          html += `<div class="micro-cell ${getXpLevelClass(dayXp)} ${hasRelapse ? 'has-relapse' : ''} ${isToday ? 'today-mark' : ''}" title="${dStr}: +${dayXp} XP"></div>`;
+        }
+        html += `</div>`;
+
+        html += `
+          <div class="stats-summary-grid" style="margin-top:10px;">
+            <div class="stat-mini-card">
+              <div class="stat-mini-val">+${yearXp}</div>
+              <div class="stat-mini-lbl">Зароблено XP</div>
+            </div>
+            <div class="stat-mini-card">
+              <div class="stat-mini-val">${yearImpulses}</div>
+              <div class="stat-mini-lbl">Перемог за рік</div>
+            </div>
+            <div class="stat-mini-card">
+              <div class="stat-mini-val" style="color:var(--danger);">${yearRelapses}</div>
+              <div class="stat-mini-lbl">Зривів за рік</div>
+            </div>
+          </div>
+        `;
+        gridBody.innerHTML = html;
+      }
+    }
+
+    function renderRanksModal() {
+      const container = document.getElementById('ranksListContainer');
+      const { index: currentIdx } = getCurrentRankInfo(state.xp);
+
+      container.innerHTML = RANKS.map((rank, i) => {
+        const isCurrent = i === currentIdx;
+        const nextRank = RANKS[i + 1];
+
+        let pct = 0;
+        let statusText = '';
+
+        if (i < currentIdx) {
+          pct = 100;
+          statusText = 'Досягнуто ✓';
+        } else if (isCurrent) {
+          if (nextRank) {
+            const span = nextRank.min - rank.min;
+            pct = Math.min(100, Math.round(((state.xp - rank.min) / span) * 100));
+            statusText = `Активний • ${state.xp} / ${nextRank.min} XP`;
+          } else {
+            pct = 100;
+            statusText = `Вищий титул • ${state.xp} XP`;
+          }
+        } else {
+          pct = Math.min(100, Math.round((state.xp / rank.min) * 100));
+          const left = rank.min - state.xp;
+          statusText = `Залишилось ${left} XP (${pct}%)`;
+        }
+
+        const rangeLabel = rank.max === Infinity ? `${rank.min}+ XP` : `${rank.min}–${rank.max} XP`;
+
+        return `
+          <div class="rank-item-card ${isCurrent ? 'current-rank' : ''}">
+            <div class="rank-item-top">
+              <div class="rank-item-title"><span>${rank.icon}</span><span>${rank.name}</span></div>
+              <span class="rank-item-range">${rangeLabel}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+            <div class="rank-item-sub">
+              <span>${statusText}</span>
+              <span>${pct}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 1. Main Impulse Overcome Button (+1 XP, 5 min cooldown)
+    document.getElementById('mainImpulseBtn').addEventListener('click', () => {
+      const now = Date.now();
+      if (state.impulseCooldownUntil > now) return;
+
+      const todayStr = getTodayStr();
+      const rec = ensureDayRecord(todayStr);
+
+      state.xp += 1;
+      rec.xp += 1;
+      rec.impulses += 1;
+      state.impulseCooldownUntil = now + IMPULSE_COOLDOWN_MS;
+      touchActivity(todayStr);
+      uiState.lastPenaltyInfo = null;
+
+      saveState();
+      renderAll();
+      showToast('+1 XP! Імпульс переборено');
+      syncBackupToCloud(false);
+    });
+
+    // 2. Evening Clean Day Check-in (+2 XP, 21:00 - 23:59)
+    document.getElementById('eveningCheckinBtn').addEventListener('click', () => {
+      const todayStr = getTodayStr();
+      const rec = ensureDayRecord(todayStr);
+      const hour = new Date().getHours();
+      const isEvening = uiState.debugForceEvening || (hour >= 21 && hour <= 23);
+
+      if (!isEvening || rec.relapses > 0 || rec.cleanClaimed) return;
+
+      state.xp += 2;
+      rec.xp += 2;
+      rec.cleanClaimed = true;
+      touchActivity(todayStr);
+      uiState.lastPenaltyInfo = null;
+
+      saveState();
+      renderAll();
+      showToast('+2 XP за чистий день без зривів!');
+      syncBackupToCloud(false);
+    });
+
+    // 3. Counter-Actions (+1 or +2 XP, 20 min cooldown, max 4/day)
+    window.triggerCounterAction = function(id) {
+      const allCounters = [...FIXED_COUNTERS, ...state.customCounters];
+      const item = allCounters.find(c => c.id === id);
+      if (!item) return;
+
+      const now = Date.now();
+      const todayStr = getTodayStr();
+      const rec = ensureDayRecord(todayStr);
+      if (!rec.counterUses) rec.counterUses = {};
+
+      const used = rec.counterUses[id] || 0;
+      const cdUntil = state.counterCooldowns[id] || 0;
+
+      if (used >= COUNTER_DAILY_LIMIT || cdUntil > now) return;
+
+      state.xp += item.xp;
+      rec.xp += item.xp;
+      rec.counterUses[id] = used + 1;
+      state.counterCooldowns[id] = now + COUNTER_COOLDOWN_MS;
+      touchActivity(todayStr);
+      uiState.lastPenaltyInfo = null;
+
+      saveState();
+      renderAll();
+      showToast(`+${item.xp} XP • ${item.name}`);
+      syncBackupToCloud(false);
+    };
+
+    // Edit Custom Counter Name
+    window.openEditCustomCounter = function(idx) {
+      uiState.editingCounterIdx = idx;
+      document.getElementById('customCounterInput').value = state.customCounters[idx].name;
+      openModal('editCounterModal');
+    };
+
+    document.getElementById('saveCustomCounterBtn').addEventListener('click', () => {
+      const val = document.getElementById('customCounterInput').value.trim();
+      if (val) {
+        state.customCounters[uiState.editingCounterIdx].name = val;
+        saveState();
+        renderAll();
+        showToast('Назву активності оновлено');
+      }
+      closeModal('editCounterModal');
+    });
+
+    // Today Comment Modal
+    document.getElementById('todayCommentBox').addEventListener('click', () => {
+      const todayStr = getTodayStr();
+      const rec = state.days[todayStr];
+      document.getElementById('commentTextarea').value = rec ? (rec.comment || '') : '';
+      openModal('commentModal');
+    });
+
+    document.getElementById('saveCommentBtn').addEventListener('click', () => {
+      const todayStr = getTodayStr();
+      const rec = ensureDayRecord(todayStr);
+      rec.comment = document.getElementById('commentTextarea').value.trim();
+      touchActivity(todayStr);
+      saveState();
+      renderAll();
+      closeModal('commentModal');
+      showToast('Коментар збережено');
+    });
+
+    // Relapse Modal & Penalty (-20% XP floored to integer)
+    document.getElementById('openRelapseBtn').addEventListener('click', () => {
+      const newXp = Math.floor(state.xp * 0.8);
+      const lost = state.xp - newXp;
+      document.getElementById('relapseModalDesc').textContent =
+        `Буде знято 20% досвіду (із заокругленням униз): -${lost} XP (залишиться ${newXp} XP). Також вечірній бонус «День без зривів» заблокується до завтра.`;
+      openModal('relapseModal');
+    });
+
+    document.getElementById('confirmRelapseBtn').addEventListener('click', () => {
+      const todayStr = getTodayStr();
+      const rec = ensureDayRecord(todayStr);
+
+      const oldXp = state.xp;
+      const newXp = Math.floor(oldXp * 0.8);
+      const lost = oldXp - newXp;
+
+      state.xp = newXp;
+      rec.relapses += 1;
+      touchActivity(todayStr);
+
+      saveState();
+      renderAll();
+      closeModal('relapseModal');
+      showToast(`Зрив зафіксовано (-${lost} XP)`);
+    });
+
+    // Tabs & Grid Navigation
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.activeTab = btn.dataset.tab;
+        renderAll();
+      });
+    });
+
+    document.getElementById('gridPrevBtn').addEventListener('click', () => {
+      if (uiState.activeTab === 'month') {
+        uiState.viewMonth--;
+        if (uiState.viewMonth < 0) {
+          uiState.viewMonth = 11;
+          uiState.viewYear--;
+        }
+      } else if (uiState.activeTab === 'path365') {
+        if (uiState.cycleIndex > 0) uiState.cycleIndex--;
+      } else if (uiState.activeTab === 'year') {
+        uiState.calendarYear--;
+      }
+      renderGrid();
+    });
+
+    document.getElementById('gridNextBtn').addEventListener('click', () => {
+      if (uiState.activeTab === 'month') {
+        uiState.viewMonth++;
+        if (uiState.viewMonth > 11) {
+          uiState.viewMonth = 0;
+          uiState.viewYear++;
+        }
+      } else if (uiState.activeTab === 'path365') {
+        uiState.cycleIndex++;
+      } else if (uiState.activeTab === 'year') {
+        uiState.calendarYear++;
+      }
+      renderGrid();
+    });
+
+    // Modals Common
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal(backdrop.id);
+      });
+    });
+
+    document.getElementById('rankWidget').addEventListener('click', () => {
+      renderRanksModal();
+      openModal('ranksModal');
+    });
+
+    document.getElementById('habitTitleBtn').addEventListener('click', () => {
+      document.getElementById('habitNameInput').value = state.habitName;
+      openModal('editNameModal');
+    });
+
+    document.getElementById('saveHabitNameBtn').addEventListener('click', () => {
+      const val = document.getElementById('habitNameInput').value.trim();
+      if (val) {
+        state.habitName = val;
+        saveState();
+        renderAll();
+        showToast('Назву оновлено');
+      }
+      closeModal('editNameModal');
+    });
+
+    // Backup & Cloud Sync
+    document.getElementById('openBackupBtn').addEventListener('click', () => {
+      document.getElementById('exportCodeArea').value = generateBackupCode();
+      document.getElementById('importCodeArea').value = '';
+      document.getElementById('webhookUrlInput').value = state.webhookUrl || '';
+      updateCloudStatusUI();
+      openModal('backupModal');
+    });
+
+    document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+      state.webhookUrl = document.getElementById('webhookUrlInput').value.trim();
+      saveState();
+      updateCloudStatusUI();
+      showToast(state.webhookUrl ? 'Посилання збережено' : 'Автобекап вимкнено');
+    });
+
+    document.getElementById('syncCloudNowBtn').addEventListener('click', () => {
+      const url = document.getElementById('webhookUrlInput').value.trim();
+      if (url) {
+        state.webhookUrl = url;
+        saveState();
+      }
+      syncBackupToCloud(true);
+    });
+
+    document.getElementById('copyExportBtn').addEventListener('click', async () => {
+      const text = document.getElementById('exportCodeArea').value;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Код скопійовано в буфер');
+      } catch {
+        document.getElementById('exportCodeArea').select();
+        document.execCommand('copy');
+        showToast('Код скопійовано');
+      }
+    });
+
+    document.getElementById('applyImportBtn').addEventListener('click', () => {
+      const raw = document.getElementById('importCodeArea').value.trim();
+      if (!raw) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (typeof decoded.xp === 'number' && decoded.days) {
+          state.habitName = decoded.habitName || 'Контроль імпульсів';
+          state.xp = decoded.xp;
+          state.startDate = decoded.startDate || null;
+          state.lastActivityDate = decoded.lastActivityDate || null;
+          state.customCounters = decoded.customCounters || state.customCounters;
+          state.days = decoded.days;
+          uiState.lastPenaltyInfo = null;
+          saveState();
+          renderAll();
+          closeModal('backupModal');
+          showToast('Прогрес успішно відновлено!');
+        } else {
+          showToast('Невірний формат коду');
+        }
+      } catch {
+        showToast('Помилка читання коду');
+      }
+    });
+
+    // Double-Confirm Reset
+    let resetTimer = null;
+    document.getElementById('openResetBtn').addEventListener('click', () => {
+      clearInterval(resetTimer);
+      document.getElementById('resetModalTitle').textContent = 'Скинути прогрес?';
+      document.getElementById('resetModalDesc').textContent = 'Ви впевнені, що хочете повністю обнулити досвід, звання, коментарі та всю історію?';
+      document.getElementById('resetStep1Btns').style.display = 'flex';
+      document.getElementById('resetStep2Btns').style.display = 'none';
+      openModal('resetModal');
+    });
+
+    document.getElementById('resetStep1NextBtn').addEventListener('click', () => {
+      document.getElementById('resetModalTitle').textContent = 'Остаточне підтвердження';
+      document.getElementById('resetModalDesc').textContent = 'Цю дію неможливо скасувати. Усі дані будуть видалені назавжди.';
+      document.getElementById('resetStep1Btns').style.display = 'none';
+      document.getElementById('resetStep2Btns').style.display = 'flex';
+
+      const confirmBtn = document.getElementById('resetFinalConfirmBtn');
+      confirmBtn.disabled = true;
+      let sec = 2;
+      confirmBtn.textContent = `Зачекайте (${sec} с)...`;
+
+      resetTimer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          confirmBtn.textContent = `Зачекайте (${sec} с)...`;
+        } else {
+          clearInterval(resetTimer);
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Так, видалити все';
+        }
+      }, 1000);
+    });
+
+    document.getElementById('resetFinalConfirmBtn').addEventListener('click', () => {
+      state.xp = 0;
+      state.startDate = null;
+      state.lastActivityDate = null;
+      state.impulseCooldownUntil = 0;
+      state.counterCooldowns = {};
+      state.days = {};
+      uiState.lastPenaltyInfo = null;
+      uiState.cycleIndex = 0;
+      saveState();
+      renderAll();
+      closeModal('resetModal');
+      showToast('Прогрес повністю скинуто');
+    });
+
+    // Debug Panel
+    document.getElementById('openDebugBtn').addEventListener('click', () => {
+      updateDebugInspector();
+      openModal('debugModal');
+    });
+
+    function updateDebugInspector() {
+      const insp = document.getElementById('debugInspector');
+      if (!insp) return;
+      insp.innerHTML = `
+        <strong>Інспектор стану:</strong><br/>
+        • Загальний XP: ${state.xp}<br/>
+        • StartDate: ${state.startDate || 'не задано'}<br/>
+        • LastActivity: ${state.lastActivityDate || 'немає'}<br/>
+        • Тест вечора 21:00: ${uiState.debugForceEvening ? 'УВІМКНЕНО' : 'за системним часом'}<br/>
+        • Останній хмарний бекап: ${state.lastCloudBackupDate || 'ще не було'}<br/>
+        • Системний час: ${new Date().toLocaleString('uk-UA')}
+      `;
+    }
+
+    window.debugAddXp = function(amount) {
+      const todayStr = getTodayStr();
+      const rec = ensureDayRecord(todayStr);
+      state.xp += amount;
+      rec.xp += amount;
+      rec.impulses += amount;
+      touchActivity(todayStr);
+      uiState.lastPenaltyInfo = null;
+      saveState();
+      renderAll();
+      showToast(`Симульовано +${amount} XP`);
+    };
+
+    window.debugResetCooldowns = function() {
+      state.impulseCooldownUntil = 0;
+      state.counterCooldowns = {};
+      saveState();
+      updateTimersUI();
+      showToast('Усі таймери (5 і 20 хв) скинуто');
+    };
+
+    window.debugToggleForceEvening = function() {
+      uiState.debugForceEvening = !uiState.debugForceEvening;
+      updateTimersUI();
+      updateDebugInspector();
+      showToast(uiState.debugForceEvening ? 'Вечірнє вікно (21:00) увімкнено' : 'Повернуто реальний час');
+    };
+
+    window.debugSimulateRelapse = function() {
+      const todayStr = getTodayStr();
+      const rec = ensureDayRecord(todayStr);
+      const oldXp = state.xp;
+      state.xp = Math.floor(oldXp * 0.8);
+      rec.relapses += 1;
+      touchActivity(todayStr);
+      saveState();
+      renderAll();
+      showToast(`Зрив: ${oldXp} → ${state.xp} XP`);
+    };
+
+    window.debugSimulateAfk = function() {
+      const todayStr = getTodayStr();
+      state.lastActivityDate = addDaysToStr(todayStr, -3);
+      checkAfkPenalty();
+      renderAll();
+      showToast('Симульовано АФК 3 дні (-5% XP)');
+    };
+
+    window.debugSimulateNewDay = function() {
+      const todayStr = getTodayStr();
+      if (state.days[todayStr]) {
+        state.days[todayStr].cleanClaimed = false;
+        state.days[todayStr].relapses = 0;
+        state.days[todayStr].counterUses = {};
+      }
+      state.impulseCooldownUntil = 0;
+      state.counterCooldowns = {};
+      saveState();
+      renderAll();
+      showToast('Ліміти доби та таймери оновлено');
+    };
+
+    window.debugClearAll = function() {
+      state.xp = 0;
+      state.startDate = null;
+      state.lastActivityDate = null;
+      state.impulseCooldownUntil = 0;
+      state.counterCooldowns = {};
+      state.days = {};
+      uiState.lastPenaltyInfo = null;
+      uiState.cycleIndex = 0;
+      saveState();
+      renderAll();
+      showToast('Тестові дані очищено');
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        checkAfkPenalty();
+        renderAll();
+        syncBackupToCloud(false);
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    loadState();
+    renderAll();
+    syncBackupToCloud(false);
+    setInterval(updateTimersUI, 1000);
+  </script>
+</body>
+</html>
